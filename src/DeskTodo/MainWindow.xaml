@@ -1,0 +1,228 @@
+<Window x:Class="DeskTodo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DeskTodo"
+        Width="360" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="15" Foreground="White"
+        TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <!-- Small square button showing one icon glyph -->
+        <Style x:Key="IconBtn" TargetType="Button">
+            <Setter Property="Width" Value="26"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#38FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#60FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded text button (date choices, Save, Cancel) -->
+        <Style x:Key="Chip" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#22FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#38FFFFFF"/>
+            <Setter Property="Padding" Value="9,3,9,4"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#B0FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Text input on glass -->
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="SelectionBrush" Value="#80FFFFFF"/>
+            <Setter Property="Background" Value="#30000000"/>
+            <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+            <Setter Property="Padding" Value="6,4,6,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#C0FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tooltips would otherwise inherit the white text and icon font of the widget -->
+        <Style TargetType="ToolTip">
+            <Setter Property="Foreground" Value="#FF1A1A1A"/>
+            <Setter Property="Background" Value="#FFF9F9F9"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Opacity" Value="0.75"/>
+            <Setter Property="Margin" Value="1,7,0,3"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+
+        <!-- The glass: blurred piece of the wallpaper, a dimming layer and a soft sheen. Clipped to rounded corners in code. -->
+        <Grid x:Name="GlassLayer">
+            <Rectangle x:Name="GlassFallback" Fill="#C0222A36"/>
+            <Canvas>
+                <Image x:Name="GlassImage" Stretch="Fill" Canvas.Left="0" Canvas.Top="0"/>
+            </Canvas>
+            <Rectangle x:Name="DimLayer" Fill="Black" Opacity="0.12"/>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2CFFFFFF" Offset="0"/>
+                        <GradientStop Color="#0AFFFFFF" Offset="0.4"/>
+                        <GradientStop Color="#05FFFFFF" Offset="0.75"/>
+                        <GradientStop Color="#16FFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
+        <!-- Bright rim, like the edge of a glass pane -->
+        <Border x:Name="Rim" CornerRadius="18" BorderThickness="1" IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#A0FFFFFF" Offset="0"/>
+                    <GradientStop Color="#28FFFFFF" Offset="0.45"/>
+                    <GradientStop Color="#18FFFFFF" Offset="0.7"/>
+                    <GradientStop Color="#70FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <DockPanel x:Name="ContentPanel" Margin="12,8,8,12" LastChildFill="True">
+
+            <!-- Top row: date + buttons -->
+            <Grid x:Name="HeaderRow" DockPanel.Dock="Top" Margin="2,0,0,2">
+                <TextBlock x:Name="HeaderTitle" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Opacity="0.85"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="AddBtn" Style="{StaticResource IconBtn}" Content="&#xE710;" ToolTip="Add task" Click="AddBtn_Click"/>
+                    <Button x:Name="HistoryBtn" Style="{StaticResource IconBtn}" Content="&#xE81C;" ToolTip="History" Click="HistoryBtn_Click"/>
+                    <Button x:Name="MenuBtn" Style="{StaticResource IconBtn}" Content="&#xE712;" ToolTip="Menu" Click="MenuBtn_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Add / edit form, shown inside the widget -->
+            <Border x:Name="EditorPanel" DockPanel.Dock="Top" Visibility="Collapsed"
+                    Background="#38000000" BorderBrush="#30FFFFFF" BorderThickness="1"
+                    CornerRadius="12" Padding="10,8,10,10" Margin="0,4,4,8">
+                <StackPanel>
+                    <TextBlock x:Name="EditorTitle" FontSize="12.5" FontWeight="SemiBold" Opacity="0.85"
+                               Margin="1,0,0,5" TextTrimming="CharacterEllipsis"/>
+                    <TextBox x:Name="TaskText" Style="{StaticResource Field}" TextWrapping="Wrap" MaxLength="500"
+                             PreviewKeyDown="Editor_PreviewKeyDown"/>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Link (optional)"/>
+                    <TextBox x:Name="UrlInput" Style="{StaticResource Field}" MaxLength="2000"
+                             PreviewKeyDown="Editor_PreviewKeyDown"/>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Deadline"/>
+                    <WrapPanel>
+                        <Button x:Name="ChipNone" Style="{StaticResource Chip}" Content="No date" Click="ChipNone_Click"/>
+                        <Button x:Name="ChipToday" Style="{StaticResource Chip}" Content="Today" Click="ChipToday_Click"/>
+                        <Button x:Name="ChipTomorrow" Style="{StaticResource Chip}" Content="Tomorrow" Click="ChipTomorrow_Click"/>
+                        <Button x:Name="ChipPick" Style="{StaticResource Chip}" Content="Pick date…" Click="ChipPick_Click"/>
+                    </WrapPanel>
+                    <Popup x:Name="CalendarPopup" PlacementTarget="{Binding ElementName=ChipPick}" Placement="Bottom"
+                           StaysOpen="False" AllowsTransparency="True">
+                        <Border Background="White" BorderBrush="#40000000" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,2,0,0"
+                                TextElement.Foreground="#FF1A1A1A" TextElement.FontFamily="Segoe UI">
+                            <Calendar x:Name="CalendarCtl" Foreground="#FF1A1A1A" SelectedDatesChanged="CalendarCtl_SelectedDatesChanged"/>
+                        </Border>
+                    </Popup>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                        <Button Style="{StaticResource Chip}" Content="Cancel" Margin="0,0,6,0" Click="EditorCancel_Click"/>
+                        <Button Style="{StaticResource Chip}" Content="Save" Margin="0" Background="#58FFFFFF"
+                                FontWeight="SemiBold" Padding="14,3,14,4" Click="EditorSave_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Settings, shown inside the widget -->
+            <Border x:Name="SettingsPanel" DockPanel.Dock="Top" Visibility="Collapsed"
+                    Background="#38000000" BorderBrush="#30FFFFFF" BorderThickness="1"
+                    CornerRadius="12" Padding="10,8,10,10" Margin="0,4,4,8">
+                <StackPanel>
+                    <TextBlock Text="Settings" FontSize="12.5" FontWeight="SemiBold" Opacity="0.85" Margin="1,0,0,2"/>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Size of text, icons and buttons"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Chip}" Content="A−" MinWidth="36" ToolTip="Smaller" Click="SizeDown_Click"/>
+                        <TextBlock x:Name="SizeValue" MinWidth="34" TextAlignment="Center" VerticalAlignment="Center"
+                                   FontWeight="SemiBold" Margin="0,0,5,5"/>
+                        <Button Style="{StaticResource Chip}" Content="A+" MinWidth="36" ToolTip="Larger" Click="SizeUp_Click"/>
+                        <Button Style="{StaticResource Chip}" Content="Default" Click="SizeReset_Click"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Background"/>
+                    <WrapPanel>
+                        <Button x:Name="BgNone" Style="{StaticResource Chip}" Content="None" ToolTip="Text with a shadow, straight on the wallpaper" Click="BgNone_Click"/>
+                        <Button x:Name="BgGlass" Style="{StaticResource Chip}" Content="Glass" ToolTip="Blurred glass pane" Click="BgGlass_Click"/>
+                    </WrapPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                        <Button Style="{StaticResource Chip}" Content="Done" Margin="0" Background="#58FFFFFF"
+                                FontWeight="SemiBold" Padding="14,3,14,4" Click="SettingsDone_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Task list or history; built in code -->
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel x:Name="ListPanel"/>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Window>
